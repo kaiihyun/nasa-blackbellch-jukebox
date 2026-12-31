@@ -28,14 +28,14 @@
 
   /* ---------- 1. Intro ---------- */
   var I = (window.CONFIG && window.CONFIG.intro) || null, veil = $("introVeil"), sp = null,
-      reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+      reduce = window.DANIG.reducedMotion();
   function finish() {                                                        /* no intro: switched off, reduced motion, or something is missing */
     if (D.riseGlobe) D.riseGlobe();
     if (D.colorGlobe) D.colorGlobe();
     body.classList.remove("intro"); body.classList.add("reveal", "ready");
     if (veil) veil.style.display = "none";
   }
-  if (!veil || !I || I.enabled === false || reduce) { finish(); return; }
+  if (!veil || !I || I.enabled === false || (reduce && I.reducedMotion === "skip")) { finish(); return; }
 
   function once(target, type) { return new Promise(function (ok) { target.addEventListener(type, ok, { once: true }); }); }
   function image(src) { return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = ok; i.src = D.url ? D.url(src) : src; }); }
@@ -99,7 +99,11 @@
     W = sp.clientWidth || window.innerWidth; H = sp.clientHeight || window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   }
-  function geom() { var g = D.globeGeometry && D.globeGeometry(); return g || { cx: W / 2, cy: H / 2, r: Math.min(W, H) * 0.2 }; }
+  function geom() {                                                          /* the globe, or the space it will fill while it loads */
+    var g = D.globeGeometry && D.globeGeometry(); if (g) return g;
+    var d = $("disc"), r = d && d.getBoundingClientRect();
+    return r && r.width ? { cx: r.left + r.width / 2, cy: r.top + r.height / 2, r: r.width / 2 } : { cx: W / 2, cy: H / 2, r: Math.min(W, H) * 0.2 };
+  }
   function dims(G) {
     var R = G.r, r0 = R * I.innerRadius, sh = R * I.segHeight, st = sh + R * I.segGap, bw = 2 * Math.PI * r0 / N * I.barFill;
     return { R: R, r0: r0, sh: sh, st: st, bw: bw, hw: Math.max(0, (bw - sh) / 2) };
@@ -113,7 +117,7 @@
       if (p <= 0) continue;
       b.n = Math.max(1, Math.round(b.h * d.R / d.st));
       p = Math.min(1, p); v = b.n * sm(p);
-      if (p >= 1 && I.idleWiggle) v = Math.max(1, b.n + Math.round(Math.sin(now / 260 + j * 0.9) * 1.2));
+      if (p >= 1 && I.idleWiggle && !reduce) v = Math.max(1, b.n + Math.round(Math.sin(now / 260 + j * 0.9) * 1.2));
       fl = Math.max(0, 1 - (now - b.t0) / 700);                              /* a flash as each bar appears */
       full = Math.floor(v); part = v - full;
       c.save(); c.translate(G.cx, G.cy); c.rotate(b.ang);
@@ -145,6 +149,7 @@
       parts.push({ a: a, r: d.r0 + Math.random() * I.maxLength * d.R, vr: (0.6 + Math.random() * 1.6) * I.burstSpeed * d.R, dr: (Math.random() - 0.5) * 0.8,
         hue: ((I.hueStart + I.hueDir * (a * 57.2958 - I.startDeg)) % 360 + 360) % 360, h: 1 + Math.random() * 2.2, ph: Math.random() * 6.28, dust: 1 });
     }
+    if (reduce) parts = [];                                                  /* calm mode: nothing flies */
     award(); reveal();
   }
   function drawParts(now, G) {
@@ -191,7 +196,9 @@
   }
 
   /* start: tap -> sound unlocks, black fades off -> ring fills */
+  var went = false;
   function go() {
+    if (went) return; went = true;
     sp = $("space");
     if (!sp) { reveal(); return; }
     if (!A) audioStart();
@@ -212,6 +219,7 @@
     veil.style.setProperty("--fade", I.earthFade + "s");
     veil.classList.add("go"); veil.setAttribute("aria-hidden", "true");
     onSpace(go);
+    setTimeout(function () { if ($("space")) go(); }, 1200);                /* a slow globe must not leave the screen empty */
   }
   var h0 = I.titleHue != null ? I.titleHue : Math.floor(Math.random() * 360), title = document.createElement("div");
   title.className = "intro-title"; title.setAttribute("aria-hidden", "true"); title.textContent = I.title || "DANIG";

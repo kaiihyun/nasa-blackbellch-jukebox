@@ -26,8 +26,17 @@
   animation:globeglow 5s ease-in-out infinite alternate}
 #globe.color .globe-halo{opacity:1}
 @keyframes globeglow{from{scale:1}to{scale:1.06}}
-@media (prefers-reduced-motion:reduce){#globe .globe-halo,#globe .globe-spin{animation:none}#globe{transition:none!important}}
-#space .stars{position:absolute;inset:0;width:100%;height:100%}
+html.calm #globe .globe-halo,html.calm #globe .globe-spin{animation:none}
+html.calm #globe{transition:none!important}
+
+#space .stars{position:absolute;inset:calc(-1 * var(--tile,384px));animation:starx var(--dx) steps(var(--nx)) infinite}
+#space .stars i{position:absolute;inset:0;background-size:var(--tile) var(--tile);animation:stary var(--dy) steps(var(--ny)) infinite,blink var(--blink) steps(24) infinite alternate}
+#space .stars i+i{animation:stary var(--dy) steps(var(--ny)) infinite,blink var(--blink) steps(24) infinite alternate-reverse}
+@keyframes starx{to{translate:var(--sx) 0}}
+@keyframes stary{to{translate:0 var(--sy)}}
+@keyframes blink{from{opacity:.35}to{opacity:1}}
+body.playing #space .stars,body.playing #space .stars i,body:has(#jukeboxFrame.on) #space .stars,body:has(#jukeboxFrame.on) #space .stars i{animation-play-state:paused}
+html.calm #space .stars,html.calm #space .stars i{animation:none}
 
 /* opening (intro.js): black, "Tap to begin", then the Earth fades in and the colour spectrum fills round it */
 .introveil{display:none;position:fixed;inset:0;z-index:300;background:#05070d86;place-items:center}
@@ -80,10 +89,8 @@ body.reveal .landing>*{animation:fadeblur 1.1s var(--ease) both;animation-delay:
 .slot.has .sf{color:#fff}
 @media (max-width:640px){.slot .st{font-size:.82rem}.slot .sf{font-size:.7rem}}
 @media (max-height:560px){.slot svg,.slot .sf{display:none}.slot .st{font-size:.82rem}}
-@media (prefers-reduced-motion:reduce){
-  .landing>*,.wrap,.modes-screen,.panel,
-  #space{transition:none}
-}
+html.calm .landing>*,html.calm .wrap,html.calm .modes-screen,html.calm .panel,html.calm #space{transition:none}
+
 
 /* links to NASA data (About sheet) */
 .datalinks{list-style:none;margin:0 0 var(--s1);padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s1)}
@@ -130,7 +137,8 @@ body.reveal .landing>*{animation:fadeblur 1.1s var(--ease) both;animation-delay:
 .mp-play:active{transform:scale(.9);background:rgba(90,169,238,.35)}
 @media (max-width:640px){.mp-ctl{gap:var(--s2)}}
 @media (max-height:560px){.landing{--disc:min(30dvh,62vw)}.landing .disc{margin-bottom:var(--s1)}.mp-time{display:none}.mp-play{width:48px;height:48px}.mp-play svg{width:34px;height:34px}}
-@media (prefers-reduced-motion:reduce){.mp-btn,.mp-track i{transition:none}}
+html.calm .mp-btn,html.calm .mp-track i{transition:none}
+
 
 /* ---------- Lighter background: the loader shows the real star field instead of its own animated star layers ---------- */
 .loader{background:rgba(2,5,11,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
@@ -153,13 +161,14 @@ body.out .svs{opacity:0;filter:blur(10px)}                                  /* b
 .svs:active{transform:scale(.99)}
 /* the picture: assets/ui/nasa-svs.jpg. If it is missing, the mode picker's Earth picture, then a gradient, shows instead. */
 .svs-img{display:block;width:100%;aspect-ratio:16/9;border-radius:var(--r-sm);box-shadow:0 8px 40px rgba(0,0,0,.35);
-  background:url("assets/ui/nasa-svs.jpg") center/cover no-repeat,url("assets/ui/mode-sweep.jpg") center/cover no-repeat,linear-gradient(135deg,var(--a),var(--b),var(--c))}
+  background:url("../assets/ui/nasa-svs.jpg") center/cover no-repeat,url("../assets/ui/mode-sweep.jpg") center/cover no-repeat,linear-gradient(135deg,var(--a),var(--b),var(--c))}
 .svs-t{display:block;font-size:.8rem;font-weight:300;line-height:1.4;color:#e8edf5;overflow-wrap:anywhere}
 .svs-t strong{display:block;font-size:.9rem;font-weight:600;color:#fff}
 body.intro:not(.reveal) .svs{opacity:0}
 body.reveal .svs{animation:fadeblur 1.1s var(--ease) .8s backwards}
 @media (max-width:640px),(max-height:560px){.svs{display:none!important}}
-@media (prefers-reduced-motion:reduce){.svs{animation:none!important}}
+html.calm .svs{animation:none!important}
+
 
 /* Settings: Glass opacity and Volume side by side, on one level */
 .setrow{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);align-items:end}
@@ -179,7 +188,8 @@ body.reveal .svs{animation:fadeblur 1.1s var(--ease) .8s backwards}
 #settings .kwrap.turn-prev table{animation:pagePrev .35s var(--ease) both}
 @keyframes pageNext{from{opacity:0;transform:translateX(24px)}}
 @keyframes pagePrev{from{opacity:0;transform:translateX(-24px)}}
-@media (prefers-reduced-motion:reduce){#settings .kwrap table{animation:none!important}}
+html.calm #settings .kwrap table{animation:none!important}
+
 
 
 /* sheets: About and Setting */

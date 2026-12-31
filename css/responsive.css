@@ -1,0 +1,126 @@
+/* responsive.css: all small-screen and reduced-motion overrides. Load LAST. */
+/* Small screens ---------- */
+@media (max-width:900px){
+  .page-location .panel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+  .page-location .istrip,.mapfig,.mixer{display:none}
+  .vbox{--seekh:96px}
+  .pick .ico{display:none}.pick small kbd{display:none}
+}
+@media (max-width:640px){
+  .bar{padding:calc(env(safe-area-inset-top,0px) + var(--s1)) var(--s1) var(--s1)}
+  .bar .logo{width:40px}.bar .btn kbd,.exit kbd{display:none}
+  .sheet{padding:var(--s2);font-size:.85rem}.sheet h2{font-size:1.4rem}.sheet p{line-height:1.4}
+  .seg button{font-size:.75rem;padding:0}.sheet table{min-height:0}.sheet td{padding:var(--s1) 0;font-size:.8rem}
+  .about-grid li{font-size:.65rem;padding:var(--s1) 0}.about-chips{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .top{row-gap:var(--s1);padding:var(--s1) 0 0}
+  .slide{height:clamp(304px,50dvh,424px);--lc:3;padding:var(--s2)}.slide h2{min-height:0;font-size:1.25rem}
+  .slide #pDesc{font-size:.88rem}
+  .modegrid{grid-template-columns:1fr;gap:var(--s1)}
+  .modeshot{height:clamp(56px,16dvh,152px)}.modecard{padding:var(--s1) var(--s2)}
+  .upcols{grid-template-columns:1fr;gap:var(--s1)}
+  .page-location .panel{width:calc(100% - var(--s2));padding:var(--s1);margin-bottom:var(--s1)}
+  .actions{flex-wrap:nowrap}.actions .btn{flex:1 1 0;min-width:0;height:auto;padding:0 var(--s1);font-size:.85rem}.actions kbd{display:none}.actions .spd{flex:1 1 0;min-width:0}
+  .page-sweep{--reserve:672px}
+  .page-sweep .panel{width:calc(100% - var(--s2));padding:var(--s1);margin-bottom:var(--s1)}
+  .page-sweep .stage{grid-template-columns:minmax(0,1fr);gap:var(--s1)}
+  .side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s1);min-width:0}
+  .side .pixbox{grid-column:1}.side .cap{display:none}
+  .side .legend,.side .legendrange,.side .read,.side #describe{grid-column:2}
+  .slider{flex-basis:45%}
+}
+/* tall phones (height at least twice the width): the video takes 90% of the screen width */
+@media (max-aspect-ratio:1/2){
+  .page-location .panel,.page-sweep .panel{width:100%;padding-inline:5vw;border-radius:var(--r)}
+  .page-location .vbox{width:90vw}
+  .page-sweep .view{width:90vw}
+}
+@media (max-height:560px){
+  .landing .tag{display:none}.landing .logo{width:80px}
+  .slide{height:clamp(208px,66dvh,304px);--lc:2}.slide h2{min-height:0}
+  .page-sweep .shot{display:none!important}
+  .modecard p,.mtitle{display:none}
+  .mixer,#info-legends{display:none}.src h3{display:none}
+  .page-sweep{--reserve:272px}
+  .page-sweep .cap,.spechead,.side .cap{display:none}.read{font-size:.75rem}
+  .sheet{padding:var(--s2) var(--s3)}.sheet table{min-height:0}.sheet td{padding:0}
+}
+html.calm *{transition:none!important}
+html.calm::before,html.calm::after,html.calm .landing,html.calm .loader::before,html.calm .loader::after,html.calm .orbit,html.calm .lnote svg,html.calm .llogo{animation:none!important}
+html.calm .cflow>.cfc{will-change:auto}
+html.calm .marker::after{animation:none;opacity:.6;transform:none}
+html.calm .modeshot .gray{animation:none;clip-path:inset(0 0 0 50%)}
+html.calm .modeshot .line{animation:none;left:50%}
+
+html.calm .intro-gate,html.calm .intro-gate span{animation:none}
+
+
+/* ---------- Portrait phones and tablets ---------- */
+@media (orientation:portrait){
+  /* text, spacing and controls grow with the screen's width; the Text size setting still adds on top */
+  html{font-size:calc(max(100%, 2.6vw) + (var(--fs) - 100%))}
+  :root{--s1:.5rem;--s2:1rem;--s3:1.5rem;--s4:2rem;--s5:2.5rem;--s6:3rem;--h-ctl:3rem;--h-ctl-sm:3rem;--h-big:3.5rem;--r:1rem;--r-sm:.5rem}
+  .btn,.exit{font-size:1rem}
+  .bar .logo{width:3rem}
+  kbd{min-width:1.5rem;height:1.5rem}
+  .skip{top:-20rem}.skip:focus{top:var(--s1)}
+  .btn svg,.exit svg{width:1.25rem;height:1.25rem}
+  .arrow{width:3.5rem}
+  .arrow svg{width:1.75rem;height:1.75rem}
+  .sheet,#settings.sheet{max-width:94vw;width:94vw}
+  .home .landing{--disc:min(62vw,36dvh)}
+  .modegrid{grid-template-columns:1fr}
+  .modeshot{height:18dvh}
+  .upcols{grid-template-columns:1fr}
+  /* carousel: centre card with one faded card peeking on each side */
+  #top{row-gap:var(--s3);padding-inline:var(--s2)}
+  #top .mid{max-width:64vw}
+  #top .slide{height:52dvh;--lc:3;padding:var(--s2)}
+  body.form #top .mid{margin-block:0}
+
+  /* Location player: one column, full-width video, large controls, the rest scrolls */
+  .page-location.playing .panel{display:flex;flex-direction:column;width:calc(100% - var(--s2));padding:var(--s1)}
+  .page-location .stage{flex:none}
+  .page-location .vidfig{flex:none;display:block;container-type:normal}
+  .page-location .vbox{width:min(100%,calc(27dvh * var(--vr)));margin-inline:auto}
+  .vbox .actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .vbox .actions .btn{width:100%;min-height:var(--h-big);height:var(--h-big);font-size:1rem}
+  .vbox #seek{height:3rem;-webkit-appearance:none;appearance:none;background:none}
+  .vbox #seek::-webkit-slider-runnable-track{height:.5rem;border-radius:.25rem;background:var(--line)}
+  .vbox #seek::-webkit-slider-thumb{-webkit-appearance:none;width:2rem;height:2rem;margin-top:-.75rem;border-radius:50%;background:var(--accent);border:3px solid #fff}
+  .vbox #seek::-moz-range-track{height:.5rem;border-radius:.25rem;background:var(--line)}
+  .vbox #seek::-moz-range-thumb{width:2rem;height:2rem;border-radius:50%;background:var(--accent);border:3px solid #fff}
+  #legendView p{font-size:.85rem}
+  .page-location .rail{container-type:normal}
+  .vbox #play{grid-column:1/-1;margin:0}
+  .page-location .rail{flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+  .page-location .rail>*{flex:none}
+  .page-location #map{display:block;width:min(100%,36dvh);aspect-ratio:2/1;margin-inline:auto}
+  .page-location .istrip{display:block}
+  .page-location .ib{height:var(--h-big)}
+  .page-location #instBtn{display:none}
+
+  /* Sweep player */
+  .page-sweep .panel{width:calc(100% - var(--s2));overflow-y:auto;touch-action:pan-y}
+  .page-sweep .panel>*{flex:none}
+  .page-sweep .view{width:100%}
+  .page-sweep .stage{grid-template-columns:minmax(0,1fr)}
+  .page-sweep .controls .btn{min-height:var(--h-big)}
+}
+
+/* ---------- Carousel fade, start-screen player, Settings page arrows ---------- */
+.cflow>.cfc.show{opacity:.5}
+.cflow>.cfc.cur{opacity:0}
+#settings .karrow{width:6rem;min-width:6rem}
+@media (min-height:561px){
+  .landing .mp-time{width:min(560px,86vw)}
+  .landing .mp-btn{width:clamp(48px,8vmin,80px);height:clamp(48px,8vmin,80px)}
+  .landing .mp-btn svg{width:56%;height:56%}
+  .landing .mp-play{width:clamp(88px,15vmin,144px);height:clamp(88px,15vmin,144px)}
+  .landing .mp-play svg{width:66%;height:66%}
+}
+@media (orientation:portrait){
+  .landing .mp-time{width:86vw;font-size:1rem}
+  .landing .mp-ctl{gap:2vw}
+  .landing .mp-btn{width:12vw;height:12vw}
+  .landing .mp-play{width:min(26vw,15dvh);height:min(26vw,15dvh)}
+}

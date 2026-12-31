@@ -6,9 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
     <title>DANIG: the world, through sound</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="styles-outer.css" />
-    <link rel="stylesheet" href="styles-play.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/shell.css" />
+    <link rel="stylesheet" href="css/screens.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
   </head>
 
   <body class="home page-location intro">
@@ -232,11 +233,18 @@
       <div class="pager"><button id="kBack" type="button" class="btn pri pill karrow" aria-label="Previous page of shortcuts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="kPage" class="mono"></span><button id="kNext" type="button" class="btn pri pill karrow" aria-label="Next page of shortcuts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     </dialog>
 
-    <script src="sfx.js"></script>
-    <script src="globalconfig.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/ui/sfx.js"></script>
     <script src="locationmode/config.js"></script>
     <script src="sweepmode/presets.js"></script>
-    <script src="global.js"></script>
+    <script src="js/core/keys.js"></script>
+    <script src="js/ui/sheets.js"></script>
+    <script src="js/ui/loader.js"></script>
+    <script src="js/main/sweep-bridge.js"></script>
+    <script src="js/core/keyboard.js"></script>
+    <script src="js/main/navigation.js"></script>
+    <script src="js/main/coverflow.js"></script>
+    <script src="js/ui/fit.js"></script>
     <script src="locationmode/instruments/registry.js"></script>
     <script src="locationmode/instruments/builtin.js"></script>
     <script src="locationmode/scenes/settings.js"></script>
@@ -245,6 +253,6 @@
     <script src="locationmode/plugins.js"></script>
     <script src="locationmode/engine.js"></script>
     <script src="locationmode/upload-form.js"></script>
-    <script src="intro.js"></script>
+    <script src="js/ui/intro.js"></script>
   </body>
 </html>

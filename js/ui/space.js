@@ -24,70 +24,36 @@
   var D = window.DANIG = window.DANIG || {}, doc = document, body = doc.body, CF = window.CONFIG || {};
   if (doc.getElementById("space")) return;
 
-  var reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var reduce = window.DANIG.reducedMotion();
   var sp = doc.createElement("div");
   sp.id = "space"; sp.setAttribute("aria-hidden", "true");
-  sp.innerHTML = '<canvas class="stars"></canvas>';
+  sp.innerHTML = '<div class="stars"></div>';
   body.insertBefore(sp, body.firstChild);
 
-  /* ---------- stars ---------- */
+  /* ---------- stars: two cached tiles, repeated by CSS. No per-frame script; the count never grows with the screen. ---------- */
   (function stars() {
     var S = { density: 5, speed: 12, fps: 30, color: "#C8E9FF", angle: 121, flicker: 1 }, k, UC = CF.stars || {};
     for (k in UC) S[k] = UC[k];
-    var cv = sp.firstChild, c = cv.getContext("2d"), LV = 5, SZ = 1.3,
-        W = 0, H = 0, N = 0, x, y, op, ov, bk = [], cnt = new Int32Array(LV), i, b,
-        rad = (S.angle - 90) * Math.PI / 180, dx = Math.cos(rad) * S.speed, dy = Math.sin(rad) * S.speed,
-        jf = null;
-
-    function init() {
-      W = sp.clientWidth || innerWidth; H = sp.clientHeight || innerHeight; cv.width = W; cv.height = H;
-      N = Math.round(W * H / 1e4 * S.density);
-      x = new Float32Array(N); y = new Float32Array(N); op = new Float32Array(N); ov = new Float32Array(N);
-      for (b = 0; b < LV; b++) bk[b] = new Uint16Array(N);
-      for (i = 0; i < N; i++) {
-        x[i] = Math.random() * W; y[i] = Math.random() * H;
-        op[i] = 0.1 + Math.random() * 0.9;
-        ov[i] = (Math.random() < 0.5 ? -1 : 1) * (0.1 + Math.random() * 0.5) * S.flicker;     /* opacity change per second */
-      }
+    var T = 384, base = window.devicePixelRatio || 1, box = sp.firstChild,
+        rad = (S.angle - 90) * Math.PI / 180, vx = Math.cos(rad) * S.speed, vy = Math.sin(rad) * S.speed,
+        per = Math.min(150, Math.round(T * T / 1e4 * S.density / 2)), layers = [], i, j;
+    for (i = 0; i < 2; i++) {
+      var cv = document.createElement("canvas"), c = cv.getContext("2d"), el = document.createElement("i");
+      cv.width = cv.height = T * 2; c.scale(2, 2); c.fillStyle = S.color;
+      for (j = 0; j < per; j++) { c.globalAlpha = 0.2 + Math.random() * 0.8; c.fillRect(Math.random() * (T - 2), Math.random() * (T - 2), 1.3, 1.3); }
+      el.style.backgroundImage = "url(" + cv.toDataURL() + ")";
+      box.appendChild(el); layers.push(el);
     }
-    function step(dt) {
-      for (i = 0; i < N; i++) {
-        x[i] += dx * dt; y[i] += dy * dt;
-        if (x[i] > W) x[i] = 0; else if (x[i] < 0) x[i] = W;
-        if (y[i] > H) y[i] = 0; else if (y[i] < 0) y[i] = H;
-        op[i] += ov[i] * dt;
-        if (op[i] <= 0.1) { op[i] = 0.1; ov[i] = Math.abs(ov[i]); } else if (op[i] >= 1) { op[i] = 1; ov[i] = -Math.abs(ov[i]); }
-      }
+    function size() {                                        /* browser zoom changes devicePixelRatio: undo it so spacing looks the same */
+      var dpr = window.devicePixelRatio || 1, t = T * Math.min(3, Math.max(0.5, base / dpr)), st = box.style;
+      st.setProperty("--tile", t + "px");
+      st.setProperty("--sx", (vx < 0 ? -t : t) + "px"); st.setProperty("--sy", (vy < 0 ? -t : t) + "px");
+      st.setProperty("--dx", (vx ? t / Math.abs(vx) : 0) + "s"); st.setProperty("--dy", (vy ? t / Math.abs(vy) : 0) + "s");
+      st.setProperty("--nx", Math.max(1, Math.round(vx ? t / Math.abs(vx) * S.fps : 1))); st.setProperty("--ny", Math.max(1, Math.round(vy ? t / Math.abs(vy) * S.fps : 1)));
+      if (window.matchMedia) matchMedia("(resolution: " + dpr + "dppx)").addEventListener("change", size, { once: true });
     }
-    function draw() {
-      var l, j, n;
-      c.clearRect(0, 0, W, H); cnt.fill(0);
-      for (i = 0; i < N; i++) { l = Math.ceil(op[i] * LV) - 1; bk[l][cnt[l]++] = i; }
-      c.fillStyle = S.color;
-      for (b = 0; b < LV; b++) {
-        if (!cnt[b]) continue;
-        c.globalAlpha = (b + 1) / LV; c.beginPath();
-        for (j = 0; j < cnt[b]; j++) { n = bk[b][j]; c.rect(x[n], y[n], SZ, SZ); }
-        c.fill();
-      }
-      c.globalAlpha = 1;
-    }
-    function frozen() {
-      if (!jf) jf = doc.getElementById("jukeboxFrame");
-      return body.classList.contains("playing") || (jf && jf.classList.contains("on"));
-    }
-    init(); draw(); sp.classList.add("on");
-    var t = 0;
-    window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(function () { init(); draw(); }, 150); });
-    if (reduce) return;
-    var last = performance.now(), gap = 1000 / S.fps;
-    (function frame(now) {
-      requestAnimationFrame(frame);
-      if (now - last < gap) return;
-      var dt = Math.min(0.1, (now - last) / 1000); last = now;
-      if (doc.hidden || frozen()) return;
-      step(dt); draw();
-    })(last);
+    box.style.setProperty("--blink", S.flicker > 0 ? (4 / S.flicker) + "s" : "0s");
+    size(); sp.classList.add("on");
   })();
 
   /* ---------- the globe ---------- */
@@ -230,7 +196,6 @@
   ["pointerdown", "pointerup", "touchend", "mousedown", "click", "keydown"].forEach(function (t) { window.addEventListener(t, unlock, true); });
 
   var Hv = { tr: 0, rr: 0, rx: 0, ry: 0, hue: 0, raf: 0, t: 0, lastBars: 0, idx: -1, nt: 0, shown: false, pts: 0, arr: null, h: null };
-  window.addEventListener("danig:hue", function () { if (D.hueShift === false && !Hv.tr) Hv.hue = 0; });
   var HUE0 = 208;                                  /* the blue of the glow, in hue degrees */
 
   function hoverNote(vx, vy, Rg) {
@@ -308,7 +273,7 @@
     if (Math.abs(Hv.tr - Hv.rr) < 0.5) Hv.rr = Hv.tr;
     if (Hv.rr > 0.5) {
       if (!Hv.shown) { rev.style.display = "block"; Hv.shown = true; }
-      var shift = D.hueShift !== false && !reduce && G.hueSpeed > 0;   /* CONFIG.globe.colorShift (developers only) */
+      var shift = G.colorShift !== false && !reduce && G.hueSpeed > 0;   /* CONFIG.globe.colorShift (developers only) */
       if (shift) Hv.hue = (Hv.hue + dt * G.hueSpeed) % 360;
       else if (Hv.hue) { var tg = Hv.hue > 180 ? 360 : 0; Hv.hue += (tg - Hv.hue) * Math.min(1, dt * 4); if (Math.abs(tg - Hv.hue) < 0.3) Hv.hue = 0; }   /* off: glide back to the original colors */
       var tinted = shift || Hv.hue !== 0;

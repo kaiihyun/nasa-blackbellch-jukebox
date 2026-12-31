@@ -24,6 +24,15 @@ window.CONFIG = window.CONFIG || {};
   D.url = function (p) { return /^(https?:|data:|blob:|\/)/.test(p) ? p : D.root + p; };   /* site-root path -> path from THIS page */
 })(window.DANIG);
 
+/* ---------- Motion ----------
+   "full": always animate. "system": calm down when the device asks for reduced motion. */
+CONFIG.motion = "full";
+(function (D) {
+  "use strict";
+  D.reducedMotion = function () { return CONFIG.motion === "system" && !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); };
+  if (D.reducedMotion()) document.documentElement.classList.add("calm");
+})(window.DANIG);
+
 /* ---------- 2. Keyboard ----------
    One key for every button. global.js shows it on the button (to the right of the text) and tells screen readers
    (aria-keyshortcuts plus the spoken words "Shortcut: ..."). Change a value here and the screen follows.
@@ -133,6 +142,7 @@ CONFIG.globe = {
 /* ---------- 3d. The intro (intro.js) ----------*/
 CONFIG.intro = {
   enabled: true,        /* false = no intro (also skipped when the visitor asks for reduced motion) */
+  reducedMotion: "calm",  /* device asks for less motion: "calm" = ring and music, no flying pieces; "skip" = no intro */
   gate: true,           /* "Tap to begin" screen. false = starts at once, but the sparkles are silent unless sound is already unlocked */
   title: "DANIG",         /* the giant word on the start screen */
   titleHue: null,         /* starting colour 0-360. null = a random colour every visit */
